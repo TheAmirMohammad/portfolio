@@ -207,6 +207,9 @@
     <button role="tab" type="button" aria-selected="false" aria-controls="p-rrf" id="t-rrf" class="mint" tabindex="-1">Search fusion</button>
     <button role="tab" type="button" aria-selected="false" aria-controls="p-led" id="t-led" class="sky" tabindex="-1">Ledger</button>
     <button role="tab" type="button" aria-selected="false" aria-controls="p-qd" id="t-qd" class="pink" tabindex="-1">Query plan</button>
+    <button role="tab" type="button" aria-selected="false" aria-controls="p-cache" id="t-cache" class="mint" tabindex="-1">Redis cache</button>
+    <button role="tab" type="button" aria-selected="false" aria-controls="p-roll" id="t-roll" class="sky" tabindex="-1">Zero-downtime deploy</button>
+    <button role="tab" type="button" aria-selected="false" aria-controls="p-pay" id="t-pay" class="pink" tabindex="-1">Payment retries</button>
     <button role="tab" type="button" aria-selected="false" aria-controls="p-bw" id="t-bw" class="coral game" tabindex="-1">Game: bots</button>
     <button role="tab" type="button" aria-selected="false" aria-controls="p-q" id="t-q" class="lilac game" tabindex="-1">Game: status codes</button>
     <button role="tab" type="button" aria-selected="false" aria-controls="p-sc" id="t-sc" class="sun game" tabindex="-1">Game: scale it</button>
@@ -248,6 +251,37 @@
       <p>Proposed indexes get verified in a sandbox clone before anyone sees them.</p>
       <div class="ctrl"><button class="btn coral sm" type="button" id="qd-go" aria-pressed="false">Apply suggested index</button></div>
       <div class="out" id="qd-out"></div>
+    </article>
+
+    <article class="demo" role="tabpanel" id="p-cache" aria-labelledby="t-cache" hidden>
+      <h3>Redis cache in front of Postgres</h3>
+      <p>Same idea as the gaming and ads APIs at Medrick. Cache holds 4 keys with LRU eviction. Request a user and watch hits, misses and evictions.</p>
+      <div class="ctrl" id="cache-btns"></div>
+      <div class="ctrl"><span class="meta count" id="cache-stat">0 hits, 0 misses</span><button class="btn sm" type="button" id="cache-reset">Reset</button></div>
+      <div class="out" id="cache-out"></div>
+    </article>
+
+    <article class="demo" role="tabpanel" id="p-roll" aria-labelledby="t-roll" hidden>
+      <h3>Zero-downtime Docker rollout</h3>
+      <p>Start a new version. Containers swap one at a time, and the load balancer only sends traffic to healthy ones. Break the rollout to see it stop and roll back.</p>
+      <div class="ctrl">
+        <button class="btn coral sm" type="button" id="roll-go">Deploy v2</button>
+        <button class="btn sm" type="button" id="roll-bad">Deploy broken v3</button>
+        <span class="meta count" id="roll-stat">v1 x4, serving</span>
+      </div>
+      <div class="out" id="roll-out"></div>
+    </article>
+
+    <article class="demo" role="tabpanel" id="p-pay" aria-labelledby="t-pay" hidden>
+      <h3>Payment gateway, flaky network</h3>
+      <p>The gateway times out sometimes, so the client retries. Without an idempotency key a retry can charge twice. Flip the switch and try it.</p>
+      <div class="ctrl">
+        <button class="btn coral sm" type="button" id="pay-go">Pay 50</button>
+        <button class="btn sm" type="button" id="pay-key" aria-pressed="false">Idempotency key: off</button>
+        <button class="btn sm" type="button" id="pay-reset">Reset</button>
+        <span class="meta count" id="pay-stat">charged 0</span>
+      </div>
+      <div class="out" id="pay-out"></div>
     </article>
 
     <article class="demo" role="tabpanel" id="p-bw" aria-labelledby="t-bw" hidden>

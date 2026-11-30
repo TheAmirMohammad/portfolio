@@ -324,3 +324,72 @@ chipEls.forEach((s) => {
   s.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); applyFilter(tag(s)); } };
 });
 $("#f-clear").onclick = () => active && applyFilter(active);
+
+// mini app: LRU cache
+{
+  const cap = 4, ids = [1, 2, 3, 4, 5, 6];
+  let cache = [], hit = 0, miss = 0, ev = 0;
+  const out = $("#cache-out"), stat = $("#cache-stat");
+  const show = () => { stat.textContent = `${hit} hits, ${miss} misses, ${ev} evictions`; };
+  $("#cache-btns").innerHTML = ids.map((i) => `<button class="btn sm" type="button" data-u="${i}">user:${i}</button>`).join("");
+  $("#cache-btns").onclick = (e) => {
+    const u = +e.target.dataset.u; if (!u) return;
+    let line;
+    if (cache.includes(u)) { hit++; cache = [...cache.filter((x) => x !== u), u]; line = `<span class="ok">HIT</span>  user:${u}  redis 1ms`; }
+    else {
+      miss++; let note = "";
+      if (cache.length === cap) { note = `  evict user:${cache.shift()}`; ev++; }
+      cache.push(u); line = `<span class="bad">MISS</span> user:${u}  postgres 42ms${note}`;
+    }
+    feed(out, line + `\n<span class="t">cache: [${cache.join(", ")}]</span>`, 6); show();
+  };
+  $("#cache-reset").onclick = () => { cache = []; hit = miss = ev = 0; out.innerHTML = ""; show(); };
+  show();
+}
+
+// mini app: rolling deploy
+{
+  const out = $("#roll-out"), stat = $("#roll-stat"), go = $("#roll-go"), bad = $("#roll-bad");
+  let ver = 1, busy = false;
+  const wait = (ms) => new Promise((r) => setTimeout(r, still ? 0 : ms));
+  const draw = (c, note = "") => { out.innerHTML = c.map((x, i) => `pod-${i + 1}  ${x.v}  ${x.s === "ok" ? '<span class="ok">healthy</span>' : x.s === "up" ? '<span class="t">starting</span>' : '<span class="bad">crash</span>'}`).join("\n") + `\n<span class="t">${note}</span>`; };
+  let pods = [1, 2, 3, 4].map(() => ({ v: "v1", s: "ok" }));
+  draw(pods, "serving 4/4");
+  async function deploy(v, breaks) {
+    if (busy) return; busy = true; go.disabled = bad.disabled = true;
+    const old = pods.map((p) => ({ ...p }));
+    for (let i = 0; i < 4; i++) {
+      pods[i] = { v, s: "up" }; draw(pods, `replacing pod-${i + 1}, serving ${pods.filter((p) => p.s === "ok").length}/4`); stat.textContent = `rolling to ${v}`;
+      await wait(700);
+      if (breaks && i === 1) {
+        pods[i].s = "bad"; draw(pods, "health check failed, rollout halted"); stat.textContent = "halted, rolling back";
+        await wait(1100); pods = old; draw(pods, `rolled back to v${ver}, 0 requests dropped`); stat.textContent = `v${ver} x4, serving`;
+        busy = false; go.disabled = bad.disabled = false; return;
+      }
+      pods[i].s = "ok";
+    }
+    ver = +v.slice(1); draw(pods, "serving 4/4, 0 requests dropped"); stat.textContent = `${v} x4, serving`;
+    busy = false; go.disabled = bad.disabled = false;
+  }
+  go.onclick = () => deploy("v" + (ver + 1), false);
+  bad.onclick = () => deploy("v" + (ver + 1), true);
+}
+
+// mini app: payments + idempotency
+{
+  const out = $("#pay-out"), stat = $("#pay-stat"), key = $("#pay-key");
+  let on = false, charged = 0, n = 0, seen = new Set();
+  key.onclick = () => { on = !on; key.setAttribute("aria-pressed", on); key.textContent = `Idempotency key: ${on ? "on" : "off"}`; };
+  $("#pay-reset").onclick = () => { charged = n = 0; seen = new Set(); out.innerHTML = ""; stat.textContent = "charged 0"; };
+  $("#pay-go").onclick = () => {
+    const k = "order-" + (++n), L = [`POST /pay amount=50${on ? " key=" + k : ""}`];
+    for (let a = 1; a <= 2; a++) {
+      if (on && seen.has(k)) { L.push(`try ${a}: <span class="ok">replayed saved result, no new charge</span>`); break; }
+      charged += 50; seen.add(k);
+      if (a === 1 && Math.random() < .6) { L.push(`try ${a}: charged 50, <span class="bad">response timed out</span>`); continue; }
+      L.push(`try ${a}: charged 50, <span class="ok">200 OK</span>`); break;
+    }
+    feed(out, L.join("\n"), 4);
+    stat.textContent = `charged ${charged}`;
+  };
+}
