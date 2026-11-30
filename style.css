@@ -175,3 +175,17 @@ footer{padding-block:40px 64px;text-align:center}
 .next:hover{transform:translate(-1px,-1px)}.next:active{transform:translate(3px,3px);box-shadow:none}
 .next::after{content:" \2193"}
 .next.top::after{content:" \2191"}
+
+/* jobs */
+.jobs{display:grid;gap:28px}
+.job{display:grid;grid-template-columns:1.15fr 1fr;gap:16px 40px;padding:clamp(24px,4vw,48px);box-shadow:10px 10px 0 var(--shadow);transition:transform .18s var(--ease),box-shadow .18s var(--ease)}
+.job:hover{transform:translate(-3px,-3px);box-shadow:13px 13px 0 var(--shadow)}
+.job-head{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.job .num{font:600 14px "Geist Mono",monospace;background:var(--on);color:#f6ecd6;border-radius:999px;padding:6px 12px}
+.job .org{font-size:clamp(40px,6.4vw,84px);line-height:.95;letter-spacing:-.04em;opacity:1;color:var(--on)}
+.job .years{font:600 clamp(18px,2.2vw,26px)/1 Geist,sans-serif;background:var(--surface);color:var(--text);border:2px solid var(--line);border-radius:999px;padding:10px 18px;transform:rotate(-2deg);box-shadow:3px 3px 0 var(--shadow)}
+.job-body{display:flex;flex-direction:column;gap:12px;justify-content:center}
+.job .role{font-size:clamp(22px,2.4vw,30px);font-weight:600;letter-spacing:-.02em;line-height:1.15;opacity:1}
+.job ul{font-size:18px;font-weight:500;gap:10px}
+.job li::marker{font-weight:700}
+@media (max-width:860px){.job{grid-template-columns:1fr}}
