@@ -1,0 +1,297 @@
+const $ = (s) => document.querySelector(s);
+const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const html = document.documentElement;
+
+// theme toggle (saved choice wins over system)
+const dark = () => html.dataset.theme ? html.dataset.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
+const themeBtn = $("#theme");
+const label = () => (themeBtn.textContent = dark() ? "light" : "dark");
+try { const t = localStorage.theme; if (t) html.dataset.theme = t; } catch {}
+label();
+themeBtn.onclick = () => {
+  html.dataset.theme = dark() ? "light" : "dark";
+  try { localStorage.theme = html.dataset.theme; } catch {}
+  label();
+};
+
+// rotating headline word
+const rot = [...document.querySelectorAll("#rot i")];
+let w = 0;
+if (!still) setInterval(() => {
+  rot[w].classList.remove("on");
+  w = (w + 1) % rot.length;
+  rot[w].classList.add("on");
+}, 2600);
+
+// ClickGuard playground
+const pipe = $("#pipe"), log = $("#log"), count = $("#count");
+const nodes = [...pipe.querySelectorAll(".node")];
+const pkt = Object.assign(document.createElement("i"), { className: "pkt" });
+pkt.hidden = true; pipe.append(pkt);
+let ok = 0, bad = 0;
+const HOP = 260;
+const cx = (n) => n.offsetLeft + n.offsetWidth / 2 - 4;
+const id = () => Math.random().toString(16).slice(2, 6);
+
+function line(html) {
+  const d = document.createElement("div"); d.innerHTML = html; log.append(d);
+  while (log.children.length > 5) log.firstChild.remove();
+}
+function send(bot) {
+  const stop = bot ? 2 : nodes.length - 1;
+  if (!still && pkt.offsetParent !== null) {
+    pkt.hidden = false;
+    pkt.animate([{ transform: `translateX(${cx(nodes[0])}px)`, opacity: 1 }, { transform: `translateX(${cx(nodes[stop])}px)`, opacity: 0.2 }],
+      { duration: stop * HOP, easing: "linear", fill: "forwards" });
+  }
+  for (let i = 0; i <= stop; i++) setTimeout(() => {
+    const n = nodes[i], blocked = bot && i === stop;
+    n.classList.add(blocked ? "no" : "on");
+    setTimeout(() => n.classList.remove("on", "no"), 380);
+  }, i * HOP);
+  setTimeout(() => {
+    const c = id();
+    if (bot) { bad++; line(`<span class="t">click</span> id=${c} <span class="t">-&gt;</span> stream <span class="t">-&gt;</span> rules <span class="bad">BLOCK velocity</span> <span class="t">-&gt;</span> dropped`); }
+    else { ok++; line(`<span class="t">click</span> id=${c} <span class="ok">accepted</span> <span class="t">-&gt;</span> stream <span class="t">-&gt;</span> rules <span class="ok">pass</span> <span class="t">-&gt;</span> score 0.0${1 + Math.floor(Math.random() * 8)} <span class="t">-&gt;</span> stored`); }
+    count.textContent = `accepted ${ok} / blocked ${bad}`;
+  }, stop * HOP + 120);
+}
+let last = 0;
+document.querySelectorAll("[data-send]").forEach((b) => b.onclick = () => {
+  last = Date.now();
+  const k = b.dataset.send;
+  if (k === "burst") for (let i = 0; i < 20; i++) setTimeout(() => send(Math.random() < 0.2), i * 90);
+  else send(k === "bot");
+});
+let seen = false;
+new IntersectionObserver((e) => (seen = e[0].isIntersecting)).observe(pipe);
+if (!still) setInterval(() => { if (seen && Date.now() - last > 4000) send(Math.random() < 0.2); }, 2400);
+
+// copy email
+$("#copy").onclick = async (e) => {
+  try { await navigator.clipboard.writeText("the.am.sohrabi@gmail.com"); e.target.textContent = "Copied"; }
+  catch { e.target.textContent = "the.am.sohrabi@gmail.com"; }
+  setTimeout(() => (e.target.textContent = "Copy email"), 1600);
+};
+
+// ---- extra demos ----
+const feed = (el, html, max = 5) => {
+  const d = document.createElement("div"); d.innerHTML = html; el.append(d);
+  while (el.children.length > max) el.firstChild.remove();
+};
+
+// Gatekeeper: token bucket + breaker failover
+{
+  const out = $("#gate-out"), tok = $("#gate-tok"), down = $("#gate-down");
+  let t = 5, n = 0;
+  const show = () => (tok.textContent = `tokens ${t}/5`);
+  setInterval(() => { if (t < 5) { t++; show(); } }, 1000);
+  $("#gate-send").onclick = () => {
+    const id = `req-${String(++n).padStart(2, "0")}`;
+    if (t < 1) return feed(out, `<span class="t">${id}</span> <span class="bad">429</span> rate limited, retry in 1s`);
+    t--; show();
+    feed(out, down.checked
+      ? `<span class="t">${id}</span> <span class="bad">anthropic 503</span> <span class="t">-&gt;</span> breaker open <span class="t">-&gt;</span> gemini <span class="ok">200</span>`
+      : `<span class="t">${id}</span> anthropic <span class="ok">200</span>`);
+  };
+}
+
+// DocsQA: reciprocal rank fusion
+{
+  const docs = ["Auth setup", "Rate limits", "Webhooks", "Retries", "Streaming", "Pagination"];
+  const out = $("#rrf-out");
+  const shuf = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+  const col = (title, items) => `<div><h4>${title}</h4><ol>${items.join("")}</ol></div>`;
+  const run = () => {
+    const a = shuf(docs).slice(0, 4), b = shuf(docs).slice(0, 4), s = {};
+    [a, b].forEach((l) => l.forEach((d, i) => (s[d] = (s[d] || 0) + 1 / (60 + i + 1))));
+    const fused = Object.entries(s).sort((p, q) => q[1] - p[1]);
+    out.innerHTML =
+      col("full-text", a.map((d) => `<li>${d}</li>`)) +
+      col("vector", b.map((d) => `<li>${d}</li>`)) +
+      col("fused", fused.slice(0, 4).map(([d, v], i) => `<li class="${i ? "" : "top"}">${d} <span class="t">${v.toFixed(4)}</span></li>`));
+  };
+  $("#rrf-go").onclick = run; run();
+}
+
+// EconoSim: hash-chained ledger (FNV-1a, demo only)
+{
+  const out = $("#led-out"), state = $("#led-state");
+  const who = ["player", "shop", "treasury"];
+  const fnv = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0).toString(16).padStart(8, "0"); };
+  const hash = (b, prev) => fnv(`${prev}|${b.from}|${b.to}|${b.amt}`);
+  let chain;
+  const rand = () => { const f = Math.floor(Math.random() * 3); return { from: who[f], to: who[(f + 1 + Math.floor(Math.random() * 2)) % 3], amt: 5 + Math.floor(Math.random() * 90) }; };
+  const add = () => { const prev = chain.length ? chain[chain.length - 1].hash : "00000000", b = rand(); b.hash = hash(b, prev); chain.push(b); };
+  const reset = () => { chain = []; add(); add(); add(); render(); };
+  function render() {
+    let prev = "00000000", broken = -1;
+    out.innerHTML = chain.map((b, i) => {
+      const good = broken < 0 && hash(b, prev) === b.hash;
+      if (!good && broken < 0) broken = i;
+      const row = `<span class="t">#${i + 1}</span> ${b.from}-&gt;${b.to} ${String(b.amt).padStart(4)} gold <span class="t">${b.hash}</span> ${good ? '<span class="ok">ok</span>' : '<span class="bad">bad</span>'}`;
+      prev = b.hash; return `<div>${row}</div>`;
+    }).slice(-5).join("");
+    state.textContent = broken < 0 ? "chain valid" : `broken at #${broken + 1}`;
+  }
+  $("#led-add").onclick = () => { add(); render(); };
+  $("#led-bad").onclick = () => { chain[Math.floor(Math.random() * chain.length)].amt += 1000; render(); };
+  $("#led-reset").onclick = reset;
+  reset();
+}
+
+// QueryDoctor: plan before / after
+{
+  const btn = $("#qd-go"), out = $("#qd-out");
+  const q = `<span class="t">EXPLAIN</span> SELECT * FROM orders WHERE user_id = 42;\n`;
+  const views = [
+    q + `<span class="bad">Seq Scan</span> on orders\n  Filter: (user_id = 42)\n<span class="t">suggestion: CREATE INDEX CONCURRENTLY ON orders (user_id)</span>`,
+    q + `<span class="ok">Index Scan</span> using idx_orders_user_id on orders\n  Index Cond: (user_id = 42)\n<span class="ok">sandbox clone verified, DDL guard passed</span>`,
+  ];
+  let on = false;
+  const draw = () => { out.innerHTML = views[+on]; btn.setAttribute("aria-pressed", on); btn.textContent = on ? "Undo index" : "Apply suggested index"; };
+  btn.onclick = () => { on = !on; draw(); };
+  draw();
+}
+
+// ---- mini games ----
+const best = (k, v) => { try { if (v > (+localStorage[k] || 0)) localStorage[k] = v; return +localStorage[k] || 0; } catch { return v; } };
+
+// Block the bots
+{
+  const board = $("#bw-board"), stat = $("#bw-stat"), go = $("#bw-go");
+  const cells = Array.from({ length: 9 }, () => {
+    const b = Object.assign(document.createElement("button"), { type: "button", className: "cell", textContent: "." });
+    b.setAttribute("aria-label", "idle"); board.append(b); return b;
+  });
+  let score = 0, left = 0, run = false, spawn, clock;
+  const draw = () => (stat.textContent = `${left}s / score ${score} / best ${best("bw", 0)}`);
+  const clear = (c) => { c.className = "cell"; c.textContent = "."; c.setAttribute("aria-label", "idle"); delete c.dataset.k; };
+  const end = () => { run = false; clearInterval(spawn); clearInterval(clock); cells.forEach(clear); go.textContent = "Again"; go.disabled = false; stat.textContent = `final ${score} / best ${best("bw", score)}`; };
+  cells.forEach((c) => c.onclick = () => {
+    if (!run || !c.dataset.k) return;
+    score += c.dataset.k === "bot" ? 1 : -2; clear(c); draw();
+  });
+  const pop = () => {
+    const free = cells.filter((c) => !c.dataset.k); if (!free.length) return;
+    const c = free[Math.floor(Math.random() * free.length)], k = Math.random() < 0.7 ? "bot" : "user";
+    c.dataset.k = k; c.className = `cell ${k}`; c.textContent = k; c.setAttribute("aria-label", k);
+    const id = c.dataset.id = Math.random();
+    setTimeout(() => { if (c.dataset.id == id && c.dataset.k === k && run) { if (k === "bot") { score--; draw(); } clear(c); } }, 1000);
+  };
+  go.onclick = () => {
+    score = 0; left = 20; run = true; go.disabled = true; draw();
+    spawn = setInterval(pop, 550);
+    clock = setInterval(() => { left--; left <= 0 ? end() : draw(); }, 1000);
+  };
+}
+
+// Pick the status code
+{
+  const pool = [
+    ["The body is not valid JSON and cannot be parsed", "400", ["400", "404", "409", "500"]],
+    ["The caller blew through its rate limit", "429", ["403", "408", "429", "503"]],
+    ["The LLM provider behind the gateway took too long", "504", ["500", "502", "504", "408"]],
+    ["A POST just created a new resource", "201", ["200", "201", "202", "204"]],
+    ["Valid token, but the data belongs to another tenant", "403", ["401", "403", "404", "400"]],
+    ["The token is missing or expired", "401", ["401", "403", "400", "407"]],
+    ["Accepted, but a background queue will do the work", "202", ["200", "201", "202", "204"]],
+    ["Delete worked and there is nothing to return", "204", ["200", "204", "404", "410"]],
+  ];
+  const text = $("#q-text"), opts = $("#q-opts"), stat = $("#q-stat"), go = $("#q-go");
+  let qs, i, score;
+  const ask = () => {
+    if (i === qs.length) { text.textContent = `Done. You got ${score} of ${qs.length}.`; opts.innerHTML = ""; go.textContent = "Again"; go.disabled = false; return; }
+    const [q, a, o] = qs[i]; text.textContent = q + "?";
+    opts.innerHTML = "";
+    o.forEach((c) => {
+      const b = Object.assign(document.createElement("button"), { type: "button", className: "btn ghost sm", textContent: c });
+      b.onclick = () => {
+        if (opts.dataset.done) return; opts.dataset.done = 1;
+        if (c === a) score++;
+        [...opts.children].forEach((x) => x.classList.add(x.textContent === a ? "right" : x === b ? "wrong" : "x"));
+        stat.textContent = `score ${score}/${qs.length}`;
+        setTimeout(() => { i++; delete opts.dataset.done; ask(); }, 900);
+      };
+      opts.append(b);
+    });
+  };
+  go.onclick = () => { qs = pool.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).slice(0, 5).map((p) => p[1]); i = 0; score = 0; go.disabled = true; stat.textContent = "score 0/5"; ask(); };
+}
+
+// Scale the service
+{
+  const stat = $("#sc-stat"), shop = $("#sc-shop");
+  let n = 0;
+  const items = [
+    { name: "Worker", rps: 1, cost: 10, own: 0 },
+    { name: "Redis cache", rps: 5, cost: 60, own: 0 },
+    { name: "Load balancer", rps: 25, cost: 300, own: 0 },
+    { name: "Autoscaler", rps: 120, cost: 1500, own: 0 },
+  ];
+  const rate = () => items.reduce((s, x) => s + x.rps * x.own, 0);
+  const f = (v) => v >= 1e4 ? `${(v / 1e3).toFixed(1)}k` : Math.floor(v);
+  const btns = items.map((x) => {
+    const b = Object.assign(document.createElement("button"), { type: "button", className: "btn ghost sm" });
+    b.onclick = () => { if (n < x.cost) return; n -= x.cost; x.own++; x.cost = Math.ceil(x.cost * 1.15); paint(); };
+    shop.append(b); return b;
+  });
+  const paint = () => {
+    stat.textContent = `${f(n)} handled / ${f(rate())} per s`;
+    items.forEach((x, i) => { btns[i].innerHTML = `${x.name} x${x.own}<span>${f(x.cost)} for +${x.rps}/s</span>`; btns[i].disabled = n < x.cost; });
+  };
+  $("#sc-hit").onclick = () => { n++; paint(); };
+  setInterval(() => { if (rate()) { n += rate() / 4; paint(); } }, 250);
+  paint();
+}
+
+// playground tabs
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function pick(t) {
+  tabs.forEach((x) => {
+    const on = x === t;
+    x.setAttribute("aria-selected", on);
+    x.tabIndex = on ? 0 : -1;
+    document.getElementById(x.getAttribute("aria-controls")).hidden = !on;
+  });
+}
+tabs.forEach((t, i) => {
+  t.onclick = () => pick(t);
+  t.onkeydown = (e) => {
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!d) return;
+    const n = tabs[(i + d + tabs.length) % tabs.length];
+    pick(n); n.focus(); e.preventDefault();
+  };
+});
+
+// draggable stickers
+document.querySelectorAll(".sticker").forEach((s) => {
+  let x0, y0, dx = 0, dy = 0;
+  s.onpointerdown = (e) => { s.setPointerCapture(e.pointerId); x0 = e.clientX - dx; y0 = e.clientY - dy; s.classList.add("drag"); };
+  s.onpointermove = (e) => {
+    if (!s.classList.contains("drag")) return;
+    dx = e.clientX - x0; dy = e.clientY - y0;
+    s.style.setProperty("--dx", dx + "px"); s.style.setProperty("--dy", dy + "px");
+  };
+  s.onpointerup = s.onpointercancel = () => s.classList.remove("drag");
+});
+
+// scroll spy + next-stop button
+const secs = [...document.querySelectorAll("main > section")];
+const links = [...document.querySelectorAll("nav ul a")];
+const nextBtn = $("#next");
+let cur = -1;
+const io = new IntersectionObserver((es) => es.forEach((e) => {
+  if (!e.isIntersecting) return;
+  cur = secs.indexOf(e.target);
+  links.forEach((a) => a.classList.toggle("cur-sec", a.hash === "#" + e.target.id));
+  const last = cur >= secs.length - 1;
+  nextBtn.textContent = last ? "Back to top" : "Next stop";
+  nextBtn.classList.toggle("top", last);
+}), { rootMargin: "-45% 0px -50% 0px" });
+secs.forEach((s) => io.observe(s));
+nextBtn.onclick = () => {
+  const t = cur >= secs.length - 1 ? document.body : secs[cur + 1];
+  t.scrollIntoView({ behavior: still ? "auto" : "smooth" });
+};
