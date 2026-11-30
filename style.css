@@ -189,3 +189,14 @@ footer{padding-block:40px 64px;text-align:center}
 .job ul{font-size:18px;font-weight:500;gap:10px}
 .job li::marker{font-weight:700}
 @media (max-width:860px){.job{grid-template-columns:1fr}}
+
+/* interactive */
+.chips span[tabindex]{cursor:pointer;transition:transform .12s var(--ease),background-color .12s}
+.chips span[tabindex]:hover{transform:translateY(-2px) rotate(-2deg);background:#fff}
+.chips span.sel{background:var(--ink);color:#f6ecd6}
+.dim{opacity:.22;filter:saturate(.4);transition:opacity .25s}
+.card.rv:not(.in){opacity:0;transform:translateY(28px)}
+.card.rv{transition-property:opacity,transform,box-shadow;transition-duration:.4s,.4s,.18s}
+.filter{position:fixed;left:20px;bottom:20px;z-index:10;display:flex;align-items:center;gap:12px;background:var(--sun);color:var(--on);border:2px solid var(--line);border-radius:999px;padding:8px 8px 8px 18px;font-weight:600;font-size:15px;box-shadow:4px 4px 0 var(--shadow)}
+.filter[hidden]{display:none}
+@media (max-width:640px){.filter{right:20px;bottom:76px;border-radius:20px}}

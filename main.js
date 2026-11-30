@@ -295,3 +295,32 @@ nextBtn.onclick = () => {
   const t = cur >= secs.length - 1 ? document.body : secs[cur + 1];
   t.scrollIntoView({ behavior: still ? "auto" : "smooth" });
 };
+
+// scroll reveal
+const cards = [...document.querySelectorAll("section .card")];
+if (!still) {
+  const rv = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); rv.unobserve(e.target); } }), { threshold: .12 });
+  cards.forEach((c) => { c.classList.add("rv"); rv.observe(c); });
+}
+
+// tech filter: click any tag
+const tag = (el) => el.textContent.trim().toLowerCase();
+const chipEls = [...document.querySelectorAll(".chips span")];
+const jobs = [...document.querySelectorAll(".job")], projs = [...document.querySelectorAll(".grid > .card")];
+const fbar = $("#filter"), ftext = $("#f-text");
+let active = "";
+function applyFilter(t) {
+  active = active === t ? "" : t;
+  const has = (c) => [...c.querySelectorAll(".chips span")].some((s) => tag(s) === active);
+  [...jobs, ...projs].forEach((c) => c.classList.toggle("dim", !!active && !has(c)));
+  chipEls.forEach((s) => s.classList.toggle("sel", !!active && tag(s) === active));
+  const j = jobs.filter(has).length, p = projs.filter(has).length;
+  fbar.hidden = !active;
+  ftext.textContent = `${active ? chipEls.find((s) => tag(s) === active).textContent : ""}: ${j} of ${jobs.length} jobs, ${p} of ${projs.length} projects`;
+}
+chipEls.forEach((s) => {
+  s.tabIndex = 0; s.setAttribute("role", "button");
+  s.onclick = () => applyFilter(tag(s));
+  s.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); applyFilter(tag(s)); } };
+});
+$("#f-clear").onclick = () => active && applyFilter(active);
