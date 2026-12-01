@@ -22,6 +22,7 @@
     <li><a href="#education">School</a></li>
     <li><a href="#contact">Contact</a></li>
   </ul>
+  <button class="theme" id="tweak-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="tweak">tweak</button>
   <button class="theme" id="theme" type="button" aria-label="Toggle color theme">dark</button>
   <a class="btn coral sm" href="mailto:the.am.sohrabi@gmail.com">Email me</a>
 </nav>
@@ -97,7 +98,7 @@
         <p class="role">Back-end developer</p>
         <p class="meta">Tehran</p>
         <ul><li>High-throughput Django and Go APIs for gaming and ads.</li><li>Postgres and Mongo tuning, Redis caching, ClickHouse analytics, zero-downtime Docker rollouts.</li></ul>
-        <div class="chips"><span>Go</span><span>Django</span><span>ClickHouse</span></div>
+        <div class="chips"><span>Go</span><span>Django</span><span>PostgreSQL</span><span>MongoDB</span><span>Redis</span><span>ClickHouse</span><span>Docker</span></div>
       </div>
     </article>
     <article class="card job sky">
@@ -110,7 +111,7 @@
         <p class="role">IT manager and back-end developer</p>
         <p class="meta">Tehran</p>
         <ul><li>Led backend architecture and infrastructure for enterprise trading systems.</li><li>Django and Go APIs, AI modules, VMware and Docker pipelines.</li></ul>
-        <div class="chips"><span>Django</span><span>Go</span><span>VMware</span></div>
+        <div class="chips"><span>Django</span><span>Go</span><span>Docker</span><span>VMware</span><span>LLM integration</span></div>
       </div>
     </article>
     <article class="card job pink">
@@ -159,7 +160,7 @@
     <a class="card tilt sun" href="https://github.com/TheAmirMohammad/Gatekeeper">
       <h3>Gatekeeper</h3>
       <p>Multi-tenant LLM gateway in Go. Routes to Anthropic, Gemini and Ollama with rate limits, budgets, caching and failover.</p>
-      <div class="chips"><span>Go</span><span>Redis</span><span>Postgres</span></div>
+      <div class="chips"><span>Go</span><span>Redis</span><span>PostgreSQL</span></div>
     </a>
     <a class="card tilt mint" href="https://github.com/TheAmirMohammad/DocsQA">
       <h3>DocsQA</h3>
@@ -169,7 +170,7 @@
     <a class="card tilt sky" href="https://github.com/TheAmirMohammad/EconoSim">
       <h3>EconoSim</h3>
       <p>Game-economy simulator in Go with a hash-chained double-entry ledger and Monte Carlo.</p>
-      <div class="chips"><span>Go</span><span>Python</span><span>Postgres</span></div>
+      <div class="chips"><span>Go</span><span>Python</span><span>PostgreSQL</span></div>
     </a>
     <a class="card tilt pink" href="https://github.com/TheAmirMohammad/PriceCast">
       <h3>PriceCast</h3>
@@ -179,7 +180,7 @@
     <a class="card tilt lilac" href="https://github.com/TheAmirMohammad/QueryDoctor">
       <h3>QueryDoctor</h3>
       <p>Postgres slow-query advisor. Proposes indexes and verifies each in a sandbox clone.</p>
-      <div class="chips"><span>Python</span><span>FastAPI</span><span>Postgres</span></div>
+      <div class="chips"><span>Python</span><span>FastAPI</span><span>PostgreSQL</span></div>
     </a>
     <a class="card tilt coral" href="https://github.com/TheAmirMohammad/FindIt">
       <h3>FindIt</h3>
@@ -322,8 +323,8 @@
   <div class="skills">
     <div class="card sun"><h3>Languages</h3><div class="chips"><span>Python</span><span>Go</span><span>C#</span><span>C++</span><span>Rust</span><span>PHP</span><span>JavaScript</span><span>TypeScript</span></div></div>
     <div class="card mint"><h3>Frameworks</h3><div class="chips"><span>Django</span><span>FastAPI</span><span>Flask</span><span>Gin</span><span>Fiber</span><span>ASP.NET</span><span>Node.js</span><span>Laravel</span><span>React</span><span>Flutter</span></div></div>
-    <div class="card sky"><h3>Databases</h3><div class="chips"><span>PostgreSQL</span><span>MongoDB</span><span>SQL Server</span><span>MySQL</span><span>Redis</span><span>ClickHouse</span><span>Neo4j</span></div></div>
-    <div class="card pink"><h3>DevOps</h3><div class="chips"><span>Docker</span><span>Kubernetes</span><span>Git</span><span>VMware</span><span>Windows Server</span><span>Traefik</span><span>Nginx</span><span>RabbitMQ</span><span>Kafka</span></div></div>
+    <div class="card sky"><h3>Databases</h3><div class="chips"><span>PostgreSQL</span><span>MongoDB</span><span>SQL Server</span><span>MySQL</span><span>Redis</span><span>ClickHouse</span><span>Neo4j</span><span>pgvector</span></div></div>
+    <div class="card pink"><h3>DevOps</h3><div class="chips"><span>Docker</span><span>Kubernetes</span><span>Git</span><span>VMware</span><span>Windows Server</span><span>Traefik</span><span>Nginx</span><span>RabbitMQ</span><span>Kafka</span><span>Grafana</span></div></div>
     <div class="card lilac"><h3>AI and data</h3><div class="chips"><span>Claude</span><span>Gemini</span><span>Agentic workflows</span><span>LLM integration</span><span>TensorFlow</span><span>scikit-learn</span><span>NumPy</span><span>Pandas</span><span>OpenCV</span></div></div>
     <div class="card coral"><h3>Spoken</h3><div class="chips"><span>English, upper intermediate</span><span>French, basic</span><span>German, basic</span></div></div>
   </div>
@@ -360,6 +361,7 @@
 
 <footer class="meta">the.am.sohrabi@gmail.com / github.com/TheAmirMohammad</footer>
 <div class="filter" id="filter" role="status" hidden><span id="f-text"></span><button type="button" id="f-clear" class="btn sm">Clear</button></div>
+<div id="tweak" class="panel" role="dialog" aria-label="Page settings" hidden></div>
 <button class="next" id="next" type="button" aria-label="Jump to next section">Next stop</button>
 <script src="main.js" defer></script>
 </body>

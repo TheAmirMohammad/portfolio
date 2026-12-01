@@ -304,8 +304,8 @@ if (!still) {
 }
 
 // tech filter: click any tag
-const tag = (el) => el.textContent.trim().toLowerCase();
-const chipEls = [...document.querySelectorAll(".chips span")];
+const tag = (el) => (el.firstChild.textContent || "").trim().toLowerCase();
+const chipEls = [...document.querySelectorAll(".job .chips span, .grid .chips span, #skills .card:not(.coral) .chips span")];
 const jobs = [...document.querySelectorAll(".job")], projs = [...document.querySelectorAll(".grid > .card")];
 const fbar = $("#filter"), ftext = $("#f-text");
 let active = "";
@@ -315,12 +315,13 @@ function applyFilter(t) {
   [...jobs, ...projs].forEach((c) => c.classList.toggle("dim", !!active && !has(c)));
   chipEls.forEach((s) => s.classList.toggle("sel", !!active && tag(s) === active));
   const j = jobs.filter(has).length, p = projs.filter(has).length;
+  const none = active && !j && !p;
   fbar.hidden = !active;
-  ftext.textContent = `${active ? chipEls.find((s) => tag(s) === active).textContent : ""}: ${j} of ${jobs.length} jobs, ${p} of ${projs.length} projects`;
+  ftext.textContent = `${active ? chipEls.find((s) => tag(s) === active).firstChild.textContent : ""}: ${none ? "in my toolbox, not tied to a listed job or project" : `${j} of ${jobs.length} jobs, ${p} of ${projs.length} projects`}`;
 }
 chipEls.forEach((s) => {
   s.tabIndex = 0; s.setAttribute("role", "button");
-  s.onclick = () => applyFilter(tag(s));
+  s.onclick = (e) => { e.preventDefault(); e.stopPropagation(); applyFilter(tag(s)); };
   s.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); applyFilter(tag(s)); } };
 });
 $("#f-clear").onclick = () => active && applyFilter(active);
@@ -392,4 +393,53 @@ $("#f-clear").onclick = () => active && applyFilter(active);
     feed(out, L.join("\n"), 4);
     stat.textContent = `charged ${charged}`;
   };
+}
+
+// usage counts on every tag
+{
+  const use = {};
+  [...jobs, ...projs].forEach((c) => new Set([...c.querySelectorAll(".chips span")].map(tag)).forEach((t) => (use[t] = (use[t] || 0) + 1)));
+  document.querySelectorAll("#skills .chips span").forEach((s) => { const n = use[tag(s)]; if (n && s.closest(".card:not(.coral)")) s.insertAdjacentHTML("beforeend", `<sup title="used in ${n} job or project cards">${n}</sup>`); });
+}
+
+// settings panel
+{
+  const root = document.documentElement, panel = $("#tweak"), btn = $("#tweak-btn");
+  const accents = { sun: "#ffc933", mint: "#5eead4", sky: "#7dd3fc", pink: "#ffb3d1", lilac: "#c4b5fd", coral: "#ff7a59" };
+  const S = [
+    ["theme", "Theme", ["auto", "light", "dark"]],
+    ["accent", "Accent", Object.keys(accents)],
+    ["corners", "Corners", ["sharp", "round", "blob"]],
+    ["shadow", "Shadows", ["hard", "flat"]],
+    ["size", "Text size", ["small", "normal", "large"]],
+    ["motion", "Motion", ["on", "off"]],
+    ["stickers", "Stickers", ["on", "off"]],
+  ];
+  const def = { theme: root.dataset.theme || "auto", accent: "sun", corners: "round", shadow: "hard", size: "normal", motion: still ? "off" : "on", stickers: "on" };
+  let st = { ...def };
+  try { Object.assign(st, JSON.parse(localStorage.settings || "{}")); } catch {}
+  const apply = () => {
+    if (st.theme === "auto") { delete root.dataset.theme; try { delete localStorage.theme; } catch {} } else root.dataset.theme = st.theme;
+    const s = root.style;
+    s.setProperty("--sun", accents[st.accent] || accents.sun);
+    const r = { sharp: [4, 2], round: [20, 12], blob: [36, 22] }[st.corners] || [20, 12];
+    s.setProperty("--r", r[0] + "px"); s.setProperty("--r-sm", r[1] + "px");
+    s.setProperty("--shadow", st.shadow === "flat" ? "transparent" : "");
+    if (st.shadow !== "flat") s.removeProperty("--shadow");
+    s.setProperty("--zoom", { small: .9, normal: 1, large: 1.15 }[st.size] || 1);
+    root.dataset.motion = st.motion; root.dataset.stickers = st.stickers;
+    label();
+    try { localStorage.settings = JSON.stringify(st); } catch {}
+    panel.querySelectorAll("button[data-k]").forEach((b) => b.setAttribute("aria-pressed", st[b.dataset.k] === b.dataset.v));
+  };
+  panel.innerHTML = `<h3>Make it yours</h3>` + S.map(([k, n, o]) => `<div class="set"><span>${n}</span><div class="seg">${o.map((v) => k === "accent" ? `<button type="button" class="sw" data-k="${k}" data-v="${v}" style="--c:${accents[v]}" aria-label="${v}"></button>` : `<button type="button" data-k="${k}" data-v="${v}">${v}</button>`).join("")}</div></div>`).join("") + `<button type="button" class="btn sm" id="tweak-reset">Reset all</button>`;
+  panel.onclick = (e) => { const b = e.target.closest("button[data-k]"); if (b) { st[b.dataset.k] = b.dataset.v; apply(); } };
+  $("#tweak-reset").onclick = () => { st = { ...def, theme: "auto" }; apply(); };
+  const toggle = (open) => { panel.hidden = !open; btn.setAttribute("aria-expanded", open); };
+  btn.onclick = () => toggle(panel.hidden);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) { toggle(false); btn.focus(); } });
+  document.addEventListener("click", (e) => { if (!panel.hidden && !panel.contains(e.target) && e.target !== btn) toggle(false); });
+  // nav dark/light button keeps st in sync
+  themeBtn.addEventListener("click", () => { st.theme = root.dataset.theme; apply(); });
+  apply();
 }
