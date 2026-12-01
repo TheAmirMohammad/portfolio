@@ -218,3 +218,10 @@ html[data-motion=off] *,html[data-motion=off] *::before{animation:none!important
 html[data-stickers=off] .sticker{display:none}
 body{zoom:var(--zoom,1)}
 html,body{overflow-x:clip}
+
+/* focus pass */
+.tabs [data-more]{display:none}
+.tabs.open [data-more]{display:inline-flex}
+#more-toys{align-self:flex-start;margin-bottom:12px}
+.stat{align-self:flex-start;font:600 13px "Geist Mono",monospace;background:var(--on);color:#f6ecd6;border-radius:999px;padding:5px 11px}
+.panel{zoom:calc(1 / var(--zoom,1))}

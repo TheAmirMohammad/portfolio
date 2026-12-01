@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Amir Mohammad Sohrabi - Back-end developer</title>
 <meta name="description" content="Back-end developer in Tehran building high-throughput APIs, data pipelines and LLM gateways in Go and Python.">
+<meta property="og:title" content="Amir Mohammad Sohrabi - Back-end developer">
+<meta property="og:description" content="Go, Python and Django APIs, caching, data pipelines and LLM gateways. A clickable resume with demos.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://theamirmohammad.github.io/portfolio/">
+<meta property="og:image" content="https://theamirmohammad.github.io/portfolio/assets/amir.jpg">
+<meta name="twitter:card" content="summary">
 <meta name="color-scheme" content="light dark">
 <link rel="preload" href="fonts/geist-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="data:,">
@@ -33,10 +39,10 @@
     <p class="meta">Welcome to the portfolio of</p>
     <h1>Hi, I'm Amir Mohammad.</h1>
     <p class="big">I build backends that <span class="rot" id="rot"><i class="on">stay up.</i><i>scale out.</i><i>stay boring.</i><i>ship on Fridays.</i><i>don't page me.</i></span></p>
-    <p class="lead">Back-end developer in Tehran. This site is my resume, made clickable: where I worked, what I built, and toys you can play with.</p>
+    <p class="lead">Back-end developer in Tehran: Go, Python and Django APIs, caching, data pipelines and LLM gateways. This site is my resume, made clickable.</p>
     <div class="cta">
-      <a class="btn coral" href="#play">Play with my work</a>
-      <a class="btn" href="#experience">See experience</a>
+      <a class="btn coral" href="assets/Amir-Mohammad-Sohrabi-Resume.docx" download>Download resume</a>
+      <a class="btn" href="mailto:the.am.sohrabi@gmail.com">Email me</a>
       <a class="btn" href="https://github.com/TheAmirMohammad">GitHub</a>
     </div>
   </div>
@@ -59,7 +65,7 @@
   <div class="grid3">
     <a class="card tilt mint" href="#experience"><span class="meta">I'm hiring</span><h3>See where Amir has worked</h3><p>Three jobs, what each one shipped.</p><span class="go">Go to jobs</span></a>
     <a class="card tilt sky" href="#projects"><span class="meta">Show me code</span><h3>Browse the projects</h3><p>Six GitHub projects and a live pipeline demo.</p><span class="go">Go to projects</span></a>
-    <a class="card tilt pink" href="#play"><span class="meta">I'm just bored</span><h3>Play something</h3><p>Four mini demos and three games.</p><span class="go">Go to playground</span></a>
+    <a class="card tilt pink" href="#play"><span class="meta">I'm just bored</span><h3>Play something</h3><p>Four demos you can run, plus extra toys.</p><span class="go">Go to playground</span></a>
   </div>
 </section>
 
@@ -158,33 +164,33 @@
 
   <div class="grid">
     <a class="card tilt sun" href="https://github.com/TheAmirMohammad/Gatekeeper">
-      <h3>Gatekeeper</h3>
+      <span class="stat">Chaos and isolation tests</span><h3>Gatekeeper</h3>
       <p>Multi-tenant LLM gateway in Go. Routes to Anthropic, Gemini and Ollama with rate limits, budgets, caching and failover.</p>
       <div class="chips"><span>Go</span><span>Redis</span><span>PostgreSQL</span></div>
     </a>
     <a class="card tilt mint" href="https://github.com/TheAmirMohammad/DocsQA">
-      <h3>DocsQA</h3>
-      <p>Docs Q&amp;A with hybrid retrieval, pgvector plus full-text fused with RRF. 55 automated tests.</p>
+      <span class="stat">55 tests</span><h3>DocsQA</h3>
+      <p>Docs Q&amp;A with hybrid retrieval, pgvector plus full-text fused with RRF.</p>
       <div class="chips"><span>Python</span><span>FastAPI</span><span>pgvector</span></div>
     </a>
     <a class="card tilt sky" href="https://github.com/TheAmirMohammad/EconoSim">
-      <h3>EconoSim</h3>
+      <span class="stat">Monte Carlo runs</span><h3>EconoSim</h3>
       <p>Game-economy simulator in Go with a hash-chained double-entry ledger and Monte Carlo.</p>
       <div class="chips"><span>Go</span><span>Python</span><span>PostgreSQL</span></div>
     </a>
     <a class="card tilt pink" href="https://github.com/TheAmirMohammad/PriceCast">
-      <h3>PriceCast</h3>
-      <p>Commodity price forecasting with leak-checked walk-forward backtests. 16 automated tests.</p>
+      <span class="stat">16 tests</span><h3>PriceCast</h3>
+      <p>Commodity price forecasting with leak-checked walk-forward backtests.</p>
       <div class="chips"><span>Python</span><span>scikit-learn</span><span>Grafana</span></div>
     </a>
     <a class="card tilt lilac" href="https://github.com/TheAmirMohammad/QueryDoctor">
-      <h3>QueryDoctor</h3>
+      <span class="stat">Sandbox-verified indexes</span><h3>QueryDoctor</h3>
       <p>Postgres slow-query advisor. Proposes indexes and verifies each in a sandbox clone.</p>
       <div class="chips"><span>Python</span><span>FastAPI</span><span>PostgreSQL</span></div>
     </a>
     <a class="card tilt coral" href="https://github.com/TheAmirMohammad/FindIt">
-      <h3>FindIt</h3>
-      <p>Hybrid product search and recommendations, evaluated on 60 judged queries.</p>
+      <span class="stat">60 judged queries</span><h3>FindIt</h3>
+      <p>Hybrid product search and recommendations.</p>
       <div class="chips"><span>Go</span><span>Gin</span><span>Redis</span></div>
     </a>
   </div>
@@ -205,17 +211,18 @@
   <p class="deck">Tiny interactive versions of the things I build. Pick a tab, then press the red button.</p>
   <div class="tabs" role="tablist" aria-label="Demos and games">
     <button role="tab" type="button" aria-selected="true" aria-controls="p-gate" id="t-gate" class="sun">Rate limiter</button>
-    <button role="tab" type="button" aria-selected="false" aria-controls="p-rrf" id="t-rrf" class="mint" tabindex="-1">Search fusion</button>
-    <button role="tab" type="button" aria-selected="false" aria-controls="p-led" id="t-led" class="sky" tabindex="-1">Ledger</button>
-    <button role="tab" type="button" aria-selected="false" aria-controls="p-qd" id="t-qd" class="pink" tabindex="-1">Query plan</button>
+    <button role="tab" data-more type="button" aria-selected="false" aria-controls="p-rrf" id="t-rrf" class="mint" tabindex="-1">Search fusion</button>
+    <button role="tab" data-more type="button" aria-selected="false" aria-controls="p-led" id="t-led" class="sky" tabindex="-1">Ledger</button>
+    <button role="tab" data-more type="button" aria-selected="false" aria-controls="p-qd" id="t-qd" class="pink" tabindex="-1">Query plan</button>
     <button role="tab" type="button" aria-selected="false" aria-controls="p-cache" id="t-cache" class="mint" tabindex="-1">Redis cache</button>
     <button role="tab" type="button" aria-selected="false" aria-controls="p-roll" id="t-roll" class="sky" tabindex="-1">Zero-downtime deploy</button>
     <button role="tab" type="button" aria-selected="false" aria-controls="p-pay" id="t-pay" class="pink" tabindex="-1">Payment retries</button>
-    <button role="tab" type="button" aria-selected="false" aria-controls="p-bw" id="t-bw" class="coral game" tabindex="-1">Game: bots</button>
-    <button role="tab" type="button" aria-selected="false" aria-controls="p-q" id="t-q" class="lilac game" tabindex="-1">Game: status codes</button>
-    <button role="tab" type="button" aria-selected="false" aria-controls="p-sc" id="t-sc" class="sun game" tabindex="-1">Game: scale it</button>
+    <button role="tab" data-more type="button" aria-selected="false" aria-controls="p-bw" id="t-bw" class="coral game" tabindex="-1">Game: bots</button>
+    <button role="tab" data-more type="button" aria-selected="false" aria-controls="p-q" id="t-q" class="lilac game" tabindex="-1">Game: status codes</button>
+    <button role="tab" data-more type="button" aria-selected="false" aria-controls="p-sc" id="t-sc" class="sun game" tabindex="-1">Game: scale it</button>
   </div>
 
+  <button class="btn sm" id="more-toys" type="button" aria-expanded="false">Show 6 more toys</button>
   <div class="panels">
     <article class="demo" role="tabpanel" id="p-gate" aria-labelledby="t-gate">
       <h3>Rate limit and failover</h3>

@@ -247,6 +247,13 @@ const best = (k, v) => { try { if (v > (+localStorage[k] || 0)) localStorage[k] 
 
 // playground tabs
 const tabs = [...document.querySelectorAll('[role=tab]')];
+const tabsBox = document.querySelector(".tabs"), moreBtn = $("#more-toys");
+moreBtn.onclick = () => {
+  const o = tabsBox.classList.toggle("open");
+  moreBtn.setAttribute("aria-expanded", o);
+  moreBtn.textContent = o ? "Hide extra toys" : "Show 6 more toys";
+  if (!o) { const cur = tabs.find((t) => t.getAttribute("aria-selected") === "true"); if (cur.hasAttribute("data-more")) pick(tabs[0]); }
+};
 function pick(t) {
   tabs.forEach((x) => {
     const on = x === t;
@@ -260,7 +267,7 @@ tabs.forEach((t, i) => {
   t.onkeydown = (e) => {
     const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (!d) return;
-    const n = tabs[(i + d + tabs.length) % tabs.length];
+    const vis = tabs.filter((x) => x.offsetParent), j = vis.indexOf(t), n = vis[(j + d + vis.length) % vis.length];
     pick(n); n.focus(); e.preventDefault();
   };
 });
@@ -409,11 +416,6 @@ $("#f-clear").onclick = () => active && applyFilter(active);
   const S = [
     ["theme", "Theme", ["auto", "light", "dark"]],
     ["accent", "Accent", Object.keys(accents)],
-    ["corners", "Corners", ["sharp", "round", "blob"]],
-    ["shadow", "Shadows", ["hard", "flat"]],
-    ["size", "Text size", ["small", "normal", "large"]],
-    ["motion", "Motion", ["on", "off"]],
-    ["stickers", "Stickers", ["on", "off"]],
   ];
   const def = { theme: root.dataset.theme || "auto", accent: "sun", corners: "round", shadow: "hard", size: "normal", motion: still ? "off" : "on", stickers: "on" };
   let st = { ...def };
