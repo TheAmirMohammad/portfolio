@@ -64,7 +64,7 @@
   <h2>Pick your path</h2>
   <div class="grid3">
     <a class="card tilt mint" href="#experience"><span class="meta">I'm hiring</span><h3>See where Amir has worked</h3><p>Three jobs, what each one shipped.</p><span class="go">Go to jobs</span></a>
-    <a class="card tilt sky" href="#projects"><span class="meta">Show me code</span><h3>Browse the projects</h3><p>Fifteen GitHub projects and a live pipeline demo.</p><span class="go">Go to projects</span></a>
+    <a class="card tilt sky" href="#projects"><span class="meta">Show me code</span><h3>Browse the projects</h3><p>Fifteen GitHub projects, Medrick production work, and a live demo.</p><span class="go">Go to projects</span></a>
     <a class="card tilt pink" href="#play"><span class="meta">I'm just bored</span><h3>Play something</h3><p>Four demos you can run, plus extra toys.</p><span class="go">Go to playground</span></a>
   </div>
 </section>
@@ -103,8 +103,8 @@
       <div class="job-body">
         <p class="role">Back-end developer</p>
         <p class="meta">Tehran</p>
-        <ul><li>High-throughput Django and Go APIs for gaming and ads.</li><li>Postgres and Mongo tuning, Redis caching, ClickHouse analytics, zero-downtime Docker rollouts.</li></ul>
-        <div class="chips"><span>Go</span><span>Django</span><span>PostgreSQL</span><span>MongoDB</span><span>Redis</span><span>ClickHouse</span><span>Docker</span></div>
+        <ul><li>Owned backend development end-to-end for AdPlay, two casual mobile games (puzzle and strategy with WebGL), and bootstrapped two unreleased titles (car-card racing and real-time PvP shooter).</li><li>Contributed backend features across 8+ live trivia, board, card, and social-deduction titles: IAP flows, sink-and-source economy, ClickHouse dashboards, Redis caching, and Kubernetes staging ops.</li></ul>
+        <div class="chips"><span>Python</span><span>Go</span><span>Django</span><span>DRF</span><span>FastAPI</span><span>Celery</span><span>PostgreSQL</span><span>MongoDB</span><span>Redis</span><span>ClickHouse</span><span>Docker</span><span>Kubernetes</span><span>Neo4j</span></div>
       </div>
     </article>
     <article class="card job sky">
@@ -235,10 +235,42 @@
     </a>
   </div>
 
+  <p class="sub">Production at Medrick</p>
+  <div class="grid compact-grid" aria-label="Anonymized production game and platform backends at Medrick">
+    <article class="card tilt mint">
+      <span class="stat">Lead / solo · 2026</span><h3>Casual puzzle game backend</h3>
+      <p>Shop stack, timed-life currency, offline sync and stress testing, leaderboards, rescue streaks, Bale OTP auth, moderation, and Unity client docs.</p>
+      <div class="chips"><span>Django</span><span>DRF</span><span>PostgreSQL</span><span>Redis</span><span>Celery</span><span>Kubernetes</span></div>
+    </article>
+    <article class="card tilt sky">
+      <span class="stat">Lead / solo · 2026</span><h3>Casual strategy game &amp; WebGL</h3>
+      <p>Offline-sync verification, Zarinpal V2 payments, live-ops race events, PvP ranking, recovery codes, ClickHouse-resilient shop, and WebGL builds.</p>
+      <div class="chips"><span>Django</span><span>DRF</span><span>PostgreSQL</span><span>ClickHouse</span><span>Redis</span><span>Kubernetes</span></div>
+    </article>
+    <article class="card tilt lilac">
+      <span class="stat">Solo bootstrap · 2026</span><h3>Unreleased car-card racing game</h3>
+      <p>Feasibility study and initial backend for cars, garage, packs, career progression, rivals, offline career sync, admin-configurable rules, and stage CI/CD.</p>
+      <div class="chips"><span>Django</span><span>DRF</span><span>PostgreSQL</span><span>Redis</span><span>Docker</span><span>Kubernetes</span></div>
+    </article>
+    <article class="card tilt coral">
+      <span class="stat">Solo bootstrap · 2026</span><h3>Unreleased PvP shooter backend</h3>
+      <p>Architecture and real-time networking study, base scaffold, scoreboard caching/paging, N+1 removal, payment/ClickHouse timeouts, and release migrations.</p>
+      <div class="chips"><span>Django</span><span>DRF</span><span>PostgreSQL</span><span>ClickHouse</span><span>Redis</span><span>Docker</span></div>
+    </article>
+    <article class="card tilt sun">
+      <span class="stat">Solo · in production</span><h3>AdPlay</h3>
+      <p>In-game billboard advertising platform: high-throughput FastAPI event ingestion for impressions and clicks plus a Django campaign dashboard.</p>
+      <div class="chips"><span>FastAPI</span><span>Django</span><span>PostgreSQL</span><span>Redis</span><span>Celery</span><span>Docker</span></div>
+    </article>
+    <article class="card tilt pink">
+      <span class="stat">Contributor · 8+ titles</span><h3>Live games &amp; economy</h3>
+      <p>Solo sink-and-source economy system plus team contributions across live trivia, board, card, and social-deduction titles: IAP, ClickHouse dashboards, and SSO.</p>
+      <div class="chips"><span>Django</span><span>ClickHouse</span><span>PostgreSQL</span><span>Redis</span><span>Docker</span></div>
+    </article>
+  </div>
+
   <p class="sub">Earlier and elsewhere</p>
   <div class="row">
-    <div class="pill"><b>AdPlay</b> in-game ad platform, in production</div>
-    <div class="pill"><b>Game economy</b> sinks and sources backend</div>
     <div class="pill"><b>Trading insights</b> ML market prediction</div>
     <a class="pill" href="https://github.com/TheAmirMohammad/golang-otp-auth"><b>Golang OTP auth</b></a>
     <a class="pill" href="https://github.com/Dr-Entezari-Lab-IUST"><b>Academic AI lab</b></a>
@@ -369,9 +401,9 @@
   <p class="deck">What I work with. Click any tag, on any card, to see which jobs and projects use it.</p>
   <div class="skills">
     <div class="card sun"><h3>Languages</h3><div class="chips"><span>Python</span><span>Go</span><span>C#</span><span>C++</span><span>Rust</span><span>PHP</span><span>JavaScript</span><span>TypeScript</span></div></div>
-    <div class="card mint"><h3>Frameworks</h3><div class="chips"><span>Django</span><span>FastAPI</span><span>Flask</span><span>Gin</span><span>Fiber</span><span>ASP.NET</span><span>Node.js</span><span>Laravel</span><span>React</span><span>Flutter</span></div></div>
+    <div class="card mint"><h3>Frameworks</h3><div class="chips"><span>Django</span><span>DRF</span><span>FastAPI</span><span>Flask</span><span>Gin</span><span>Fiber</span><span>ASP.NET</span><span>Node.js</span><span>Laravel</span><span>React</span><span>Flutter</span></div></div>
     <div class="card sky"><h3>Databases</h3><div class="chips"><span>PostgreSQL</span><span>MongoDB</span><span>SQL Server</span><span>MySQL</span><span>Redis</span><span>ClickHouse</span><span>Neo4j</span><span>pgvector</span></div></div>
-    <div class="card pink"><h3>DevOps</h3><div class="chips"><span>Docker</span><span>Kubernetes</span><span>Git</span><span>VMware</span><span>Windows Server</span><span>Traefik</span><span>Nginx</span><span>RabbitMQ</span><span>Kafka</span><span>Grafana</span></div></div>
+    <div class="card pink"><h3>DevOps</h3><div class="chips"><span>Docker</span><span>Kubernetes</span><span>Celery</span><span>Git</span><span>VMware</span><span>Windows Server</span><span>Traefik</span><span>Nginx</span><span>RabbitMQ</span><span>Kafka</span><span>Grafana</span></div></div>
     <div class="card lilac"><h3>AI and data</h3><div class="chips"><span>Claude</span><span>Gemini</span><span>Agentic workflows</span><span>LLM integration</span><span>TensorFlow</span><span>scikit-learn</span><span>NumPy</span><span>Pandas</span><span>OpenCV</span></div></div>
     <div class="card coral"><h3>Spoken</h3><div class="chips"><span>English, upper intermediate</span><span>French, basic</span><span>German, basic</span></div></div>
   </div>
